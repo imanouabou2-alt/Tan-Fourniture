@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAN FOURNITURE — Tan-Tan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f5ee;
+      --surface: #ffffff;
+      --surface-alt: #f1ece1;
+      --ink: #171614;
+      --muted: #676259;
+      --gold: #c49a45;
+      --gold-dark: #8c651b;
+      --border: rgba(196, 154, 69, 0.3);
+      --wa: #1c6442;
+      --ok: #15803d;
+      --danger: #b91c1c;
+      --wm-opacity: 0.085;
+    }
+    [data-theme="dark"] {
+      --bg: #0c0c0f;
+      --surface: #17171c;
+      --surface-alt: #222229;
+      --ink: #f6f2e9;
+      --muted: #a9a499;
+      --gold: #ddb562;
+      --gold-dark: #f0cf85;
+      --border: rgba(221, 181, 98, 0.25);
+      --wa: #247850;
+      --ok: #4ade80;
+      --danger: #f87171;
+      --wm-opacity: 0.1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Cairo', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      transition: background 0.25s, color 0.25s;
+    }
+    .wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--wm-opacity);
+      background-repeat: repeat;
+      background-size: 160px 160px;
+    }
+    .topbar {
+      background: #111114;
+      color: #f5f1e8;
+      text-align: center;
+      font-size: 0.78rem;
+      padding: 7px 14px;
+      border-bottom: 1px solid rgba(221, 181, 98, 0.35);
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-logo { width: 54px; height: 54px; border-radius: 14px; border: 1.5px solid var(--gold); flex-shrink: 0; }
+    .brand-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.1em; }
+    .brand-sub { font-size: 0.74rem; color: var(--gold-dark); font-weight: 700; }
+
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: linear-gradient(135deg, var(--gold), #e7c87e); color: #111114; font-weight: 700; }
+    .badge {
+      background: #111114;
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-inline-start: 4px;
+    }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .icon-btn.active { background: var(--ink); color: var(--bg); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 32px 18px 64px; }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 40px 24px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.06);
+    }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: 12px; }
+    .hero p { max-width: 600px; margin: 0 auto 22px; color: var(--muted); }
+    .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #e7c87e);
+      color: #111114;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .meta {
+      display: inline-flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+    }
+
+    .cats { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+    .cat-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .cat-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--surface-alt);
+      overflow: hidden;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-body { padding: 14px; text-align: center; }
+    .card h3 { font-size: 0.98rem; margin-bottom: 4px; cursor: pointer; }
+    .card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
+    .stock { font-size: 0.74rem; font-weight: 700; display: inline-block; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .stock.in { color: var(--ok); background: rgba(21, 128, 61, 0.1); }
+    .stock.out { color: var(--danger); background: rgba(185, 28, 28, 0.1); }
+    .price { font-weight: 700; color: var(--gold-dark); margin-bottom: 10px; font-size: 1.05rem; }
+    .card-actions { display: flex; flex-direction: column; gap: 6px; }
+    .btn-dark {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sub {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 26px 22px;
+    }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .qty { display: flex; align-items: center; gap: 8px; }
+    .qty button {
+      width: 28px; height: 28px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink); cursor: pointer;
+    }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin: 10px 0 5px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .total-box {
+      display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem;
+      padding: 14px 0; border-top: 1px solid var(--border); margin-top: 14px;
+    }
+    .btn-wa {
+      width: 100%; padding: 13px; border: none; border-radius: 999px;
+      background: var(--wa); color: #fff; font-family: inherit; font-weight: 700; font-size: 0.94rem;
+      cursor: pointer; margin-top: 12px;
+    }
+
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+    .step { padding: 9px; text-align: center; border-radius: 10px; border: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
+    .step.done { border-color: var(--gold); color: var(--ink); font-weight: 700; background: var(--surface-alt); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.82rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: start; }
+    th { background: var(--surface-alt); }
+    .stage-btn {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--ink); font-family: inherit; font-size: 0.72rem; cursor: pointer; margin: 2px;
+    }
+    .stage-btn.active { background: var(--ink); color: var(--bg); }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      max-width: 620px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .modal-grid img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 12px; display: block; }
+    .info-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.84rem; }
+    .info-box ul { padding-inline-start: 16px; }
+
+    footer {
+      background: #111114; color: #d6d1c6; text-align: center;
+      padding: 22px 14px; font-size: 0.8rem; border-top: 1px solid rgba(221, 181, 98, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div id="wallpaper" class="wallpaper"></div>
+
+  <div class="topbar">TAN FOURNITURE · N°84 BIS BLOC L, HAY SAHRA TANTAN · 06 91 54 24 79</div>
+
+  <header>
+    <div class="header-inner">
+      <!-- Nib Crest Logo -->
+      <div class="brand" onclick="showView('home')">
+        <svg class="brand-logo" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-label="TAN FOURNITURE Nib Crest">
+          <rect width="140" height="140" rx="26" fill="#111115"/>
+          <rect x="10" y="10" width="120" height="120" rx="18" fill="none" stroke="#c49a45" stroke-width="2"/>
+          <path d="M70 24 L94 64 L84 102 L56 102 L46 64 Z" fill="none" stroke="#e7c87e" stroke-width="2.2"/>
+          <line x1="70" y1="24" x2="70" y2="62" stroke="#f7df9c" stroke-width="1.8"/>
+          <circle cx="70" cy="66" r="4.5" fill="#f7df9c"/>
+          <text x="70" y="92" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-size="18" font-weight="700" letter-spacing="2">TF</text>
+        </svg>
+        <div>
+          <div class="brand-title">TAN FOURNITURE</div>
+          <div id="brand-sub" class="brand-sub">لوازم مدرسية ومكتبية — طانطان</div>
+        </div>
+      </div>
+
+      <nav>
+        <button type="button" class="nav-btn active" data-v="home" onclick="showView('home')" id="n-home">الرئيسية</button>
+        <button type="button" class="nav-btn" data-v="shop" onclick="showView('shop')" id="n-shop">التشكيلة</button>
+        <button type="button" class="nav-btn" data-v="cart" onclick="showView('cart')" id="n-cart">
+          <span id="n-cart-lbl">السلة</span> <span id="badge" class="badge">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-v="track" onclick="showView('track')" id="n-track">تتبع الطلب</button>
+      </nav>
+
+      <div class="controls">
+        <button type="button" class="icon-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+        <button type="button" class="icon-btn active" data-l="ar" onclick="setLang('ar')">العربية</button>
+        <button type="button" class="icon-btn" data-l="fr" onclick="setLang('fr')">FR</button>
+        <button type="button" class="icon-btn" data-l="dar" onclick="setLang('dar')">الدارجة</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="view-home" class="view active">
+    <div class="wrap">
+      <div class="hero">
+        <h1 id="h-title">لوازم مدرسية ومكتبية بأناقة وجودة</h1>
+        <p id="h-desc">تصفح المنتجات، شوف الأبعاد وحالة التوفر والمميزات، وأرسل طلبك مباشرة عبر واتساب.</p>
+        <div class="btns">
+          <button type="button" class="btn-gold" onclick="showView('shop')" id="b-shop">تصفح التشكيلة</button>
+          <button type="button" class="btn-outline" onclick="showView('track')" id="b-track">تتبع الطلب</button>
+        </div>
+        <div class="meta">
+          <span>📍 N°84 BIS BLOC L, HAY SAHRA TANTAN</span>
+          <span>📞 06 91 54 24 79</span>
+          <span>✉️ Tanfourniture.ste@gmail.com</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-shop" class="view">
+    <div class="wrap">
+      <div id="cats" class="cats"></div>
+      <div id="grid" class="grid"></div>
+    </div>
+  </section>
+
+  <section id="view-cart" class="view">
+    <div class="wrap">
+      <div class="panel">
+        <h2 id="c-title" style="margin-bottom:14px;">سلة المشتريات</h2>
+        <div id="cart-list"></div>
+
+        <label id="l-type" for="o-type">نوع الطلب</label>
+        <select id="o-type">
+          <option value="school" id="o-school">لوازم مدرسية</option>
+          <option value="office" id="o-office">لوازم مكتبية</option>
+          <option value="both" id="o-both">مختلط</option>
+        </select>
+
+        <label id="l-deliv" for="o-deliv">طريقة الاستلام</label>
+        <select id="o-deliv">
+          <option value="delivery" id="o-deliv1">توصيل داخل المدينة</option>
+          <option value="pickup" id="o-deliv2">استلام من المحل</option>
+        </select>
+
+        <label id="l-name" for="c-name">الاسم الكامل</label>
+        <input id="c-name" type="text" />
+
+        <label id="l-addr" for="c-addr">الحي / العنوان</label>
+        <input id="c-addr" type="text" />
+
+        <label id="l-notes" for="c-notes">ملاحظات (اختياري)</label>
+        <input id="c-notes" type="text" />
+
+        <div class="total-box">
+          <span id="tot-lbl">المجموع:</span>
+          <span id="tot-val">0 درهم</span>
+        </div>
+
+        <button type="button" class="btn-wa" onclick="sendWA()" id="btn-wa">إرسال الطلب عبر واتساب</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-track" class="view">
+    <div class="wrap">
+      <div class="panel">
+        <h2 id="t-title" style="margin-bottom:10px;">تتبع الطلبات</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          <input id="t-code" type="text" placeholder="TF-2026-001" style="flex:1;min-width:180px;" />
+          <button type="button" class="btn-gold" onclick="trackOrder()" id="btn-search">بحث</button>
+        </div>
+        <div id="t-out"></div>
+
+        <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:0.82rem;color:var(--muted);" id="adm-lbl">إدارة الطلبيات</span>
+          <button type="button" class="btn-outline" onclick="toggleAdmin()" id="btn-adm">دخول الإدارة</button>
+        </div>
+
+        <div id="adm-box" style="display:none;margin-top:14px;">
+          <div id="adm-login" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="adm-pin" type="password" placeholder="PIN (1234)" style="max-width:200px;" />
+            <button type="button" class="btn-gold" onclick="unlockAdmin()" id="btn-pin">تأكيد</button>
+          </div>
+          <div id="adm-table" style="display:none;overflow-x:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal" class="modal" onclick="if(event.target.id==='modal')closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="m-title"></h3>
+        <button type="button" class="icon-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="m-body"></div>
+    </div>
+  </div>
+
+  <footer>© 2026 TAN FOURNITURE · N°84 BIS BLOC L, HAY SAHRA TANTAN · 06 91 54 24 79</footer>
+
+  <script>
+    const WA_PHONE = "212691542479";
+    const PIN = "1234";
+    let lang = "ar", cat = "all", cart = [], adminOpen = false;
+
+    // Wallpaper Style 1
+    (function () {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">' +
+        '<circle cx="80" cy="80" r="52" fill="none" stroke="#9e7624" stroke-width="2"/>' +
+        '<circle cx="80" cy="80" r="44" fill="none" stroke="#9e7624" stroke-width="1" stroke-dasharray="4 3"/>' +
+        '<text x="80" y="88" text-anchor="middle" fill="#9e7624" font-family="Georgia,serif" font-size="28" font-weight="700">TF</text></svg>';
+      document.getElementById("wallpaper").style.backgroundImage = 'url("data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg) + '")';
+    })();
+
+    function artImg(kind, color) {
+      let body = "";
+      if (kind === "paper") {
+        body = '<rect x="52" y="34" width="96" height="112" rx="8" fill="#fffdf8" stroke="' + color + '" stroke-width="3"/><path d="M68 62 H132 M68 84 H132 M68 106 H114" stroke="' + color + '" stroke-width="2.5"/>';
+      } else if (kind === "marker") {
+        body = '<rect x="38" y="76" width="124" height="24" rx="12" fill="#ffffff" stroke="' + color + '" stroke-width="3"/><rect x="118" y="76" width="44" height="24" rx="6" fill="' + color + '"/>';
+      } else if (kind === "folders") {
+        body = '<rect x="44" y="34" width="24" height="112" rx="4" fill="' + color + '"/><rect x="76" y="34" width="24" height="112" rx="4" fill="#18181c"/><rect x="108" y="34" width="24" height="112" rx="4" fill="#c49a45"/>';
+      } else {
+        body = '<rect x="44" y="54" width="112" height="72" rx="10" fill="#ffffff" stroke="' + color + '" stroke-width="3"/><line x1="100" y1="54" x2="100" y2="126" stroke="' + color + '" stroke-width="2.5"/>';
+      }
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180"><rect width="200" height="180" fill="#f1ece1"/>' + body + '</svg>');
+    }
+
+    const cats = [
+      { id: "all", n: { ar: "الكل", fr: "Tout", dar: "الكل" } },
+      { id: "paper", n: { ar: "الورق والدفاتر", fr: "Papier & Cahiers", dar: "الورق والدفاتر" } },
+      { id: "markers", n: { ar: "أقلام السبورة", fr: "Marqueurs", dar: "أقلام السبورة" } },
+      { id: "folders", n: { ar: "الملفات", fr: "Classeurs", dar: "الملفات" } },
+      { id: "office", n: { ar: "أدوات المكتب", fr: "Bureau", dar: "أدوات المكتب" } }
+    ];
+
+    const products = [
+      { id: "p1", cat: "paper", stock: true, price: 0, img: artImg("paper", "#c49a45"),
+        dim: { ar: "21 × 29.7 سم (A4)", fr: "21 × 29,7 cm (A4)", dar: "21 × 29.7 سم (A4)" },
+        name: { ar: "رزمة أوراق / دفاتر", fr: "Ramette / cahiers", dar: "رزمة أوراق / دفاتر" },
+        desc: { ar: "مناسبة للدراسة والعمل اليومي.", fr: "Pour études et bureau.", dar: "مزيانة للقراية والمكتب." },
+        adv: { ar: ["كتابة وطباعة واضحة", "مناسبة للمدارس والمكاتب"], fr: ["Écriture nette", "École & bureau"], dar: ["كتابة مريحة", "صالح للقراية والمكتب"] } },
+      { id: "p4", cat: "markers", stock: true, price: 0, img: artImg("marker", "#0284c7"),
+        dim: { ar: "13.5 سم", fr: "13,5 cm", dar: "13.5 سم" },
+        name: { ar: "قلم سبورة أزرق G-201", fr: "Marqueur bleu G-201", dar: "قلم سبورة أزرق G-201" },
+        desc: { ar: "قابل لإعادة التعبئة.", fr: "Rechargeable.", dar: "كيتعمر من جديد." },
+        adv: { ar: ["قابل للتعبئة", "لون أزرق واضح"], fr: ["Rechargeable", "Bleu net"], dar: ["كيتعمر", "لون زرق واضح"] } },
+      { id: "p5", cat: "markers", stock: true, price: 0, img: artImg("marker", "#b91c1c"),
+        dim: { ar: "13.5 سم", fr: "13,5 cm", dar: "13.5 سم" },
+        name: { ar: "قلم سبورة أحمر G-201", fr: "Marqueur rouge G-201", dar: "قلم سبورة أحمر G-201" },
+        desc: { ar: "قابل لإعادة التعبئة.", fr: "Rechargeable.", dar: "كيتعمر من جديد." },
+        adv: { ar: ["قابل للتعبئة", "مناسب للتصحيح والتنبيه"], fr: ["Rechargeable", "Idéal corrections"], dar: ["كيتعمر", "واضح للتصحيح"] } },
+      { id: "p8", cat: "folders", stock: true, price: 0, img: artImg("folders", "#18181c"),
+        dim: { ar: "قياس A4", fr: "Format A4", dar: "قياس A4" },
+        name: { ar: "ملفات أرشيف سوداء SICLA", fr: "Classeurs noirs SICLA", dar: "ملفات سوداء SICLA" },
+        desc: { ar: "لتنظيم وحفظ الوثائق.", fr: "Classement documents.", dar: "لترتيب الوراق." },
+        adv: { ar: ["شكل مرتب للمكتب", "يحفظ الملفات"], fr: ["Sobre & pratique", "Protège les feuilles"], dar: ["مرتب للمكتب", "كيحفظ الوراق"] } },
+      { id: "p9", cat: "folders", stock: true, price: 0, img: artImg("folders", "#15803d"),
+        dim: { ar: "قياس A4 · ألوان متعددة", fr: "Format A4 · Couleurs", dar: "قياس A4 · ألوان" },
+        name: { ar: "ملفات أرشيف ملونة", fr: "Classeurs colorés", dar: "ملفات ملونة" },
+        desc: { ar: "ألوان متعددة لتسهيل الترتيب.", fr: "Tri facile par couleur.", dar: "ألوان مختلفة للفرز الساهل." },
+        adv: { ar: ["فرز سريع بالألوان", "تنظيم واضح"], fr: ["Tri rapide", "Organisation claire"], dar: ["فرز ساهل", "تنظيم مزيان"] } },
+      { id: "p3", cat: "office", stock: true, price: 0, img: artImg("office", "#8c651b"),
+        dim: { ar: "حجم يدوي عملي", fr: "Format compact", dar: "حجم عملي" },
+        name: { ar: "مزيل دبابيس معدني", fr: "Ôte-agrafes métallique", dar: "مزيل الدبابيس" },
+        desc: { ar: "أداة عملية للمكتب.", fr: "Outil bureau pratique.", dar: "عملي وساهل." },
+        adv: { ar: ["إزالة سهلة بلا تمزيق", "متين"], fr: ["Retrait propre", "Durable"], dar: ["بلا ما يقطّع الورق", "صحيح"] } }
+    ];
+
+    const txt = {
+      ar: { dir: "rtl", sub: "لوازم مدرسية ومكتبية — طانطان", home: "الرئيسية", shop: "التشكيلة", cart: "السلة", track: "تتبع الطلب",
+        hTitle: "لوازم مدرسية ومكتبية بأناقة وجودة", hDesc: "تصفح المنتجات، شوف الأبعاد وحالة التوفر والمميزات، وأرسل طلبك مباشرة عبر واتساب.",
+        bShop: "تصفح التشكيلة", bTrack: "تتبع الطلب", add: "إضافة للسلة", det: "الأبعاد والمميزات",
+        inS: "متوفر", outS: "غير متوفر", dimL: "الأبعاد", stockL: "المخزون", advL: "المميزات",
+        cTitle: "سلة المشتريات", empty: "السلة فارغة.", tot: "المجموع:", cur: " درهم",
+        lType: "نوع الطلب", oSch: "لوازم مدرسية", oOff: "لوازم مكتبية", oBoth: "مختلط",
+        lDel: "طريقة الاستلام", oDel1: "توصيل داخل المدينة", oDel2: "استلام من المحل",
+        lName: "الاسم الكامل", lAddr: "الحي / العنوان", lNotes: "ملاحظات (اختياري)", wa: "إرسال الطلب عبر واتساب",
+        tTitle: "تتبع الطلبات", search: "بحث", notFound: "الرقم غير موجود.",
+        st: ["مؤكدة", "قيد التجهيز", "قيد التوصيل", "تم التوصيل"],
+        admLbl: "إدارة الطلبيات", admBtn: "دخول الإدارة", pinBtn: "تأكيد", badPin: "الرمز غير صحيح.",
+        emptyCart: "أضف منتجاً واحداً على الأقل.", needAddr: "أدخل العنوان.",
+        thCode: "الرقم", thName: "الزبون", thAddr: "العنوان", thStage: "المرحلة" },
+      fr: { dir: "ltr", sub: "Fourniture Scolaire & Bureau", home: "Accueil", shop: "Collection", cart: "Panier", track: "Suivi",
+        hTitle: "Fournitures Scolaires & Bureau", hDesc: "Consultez dimensions, stock et avantages, puis commandez sur WhatsApp.",
+        bShop: "Voir la collection", bTrack: "Suivre commande", add: "Ajouter", det: "Dimensions & avantages",
+        inS: "En stock", outS: "Indisponible", dimL: "Dimensions", stockL: "Stock", advL: "Avantages",
+        cTitle: "Panier", empty: "Panier vide.", tot: "Total :", cur: " DH",
+        lType: "Type", oSch: "Scolaire", oOff: "Bureau", oBoth: "Mixte",
+        lDel: "Réception", oDel1: "Livraison", oDel2: "Retrait",
+        lName: "Nom complet", lAddr: "Adresse", lNotes: "Notes", wa: "Envoyer sur WhatsApp",
+        tTitle: "Suivi des commandes", search: "Chercher", notFound: "Numéro introuvable.",
+        st: ["Confirmée", "Préparation", "Livraison", "Livrée"],
+        admLbl: "Gestion commandes", admBtn: "Accès admin", pinBtn: "Valider", badPin: "PIN incorrect.",
+        emptyCart: "Votre panier est vide.", needAddr: "Saisissez l'adresse.",
+        thCode: "Code", thName: "Client", thAddr: "Adresse", thStage: "État" },
+      dar: { dir: "rtl", sub: "لوازم القراية والمكتب — طانطان", home: "الرئيسية", shop: "التشكيلة", cart: "السلة", track: "تتبع الكوموند",
+        hTitle: "لوازم القراية والمكتب بأناقة وجودة", hDesc: "شوف السلعة، العبار، الستوك والمزايا، وصيفط الكوموند في واتساب.",
+        bShop: "شوف التشكيلة", bTrack: "تتبع الكوموند", add: "زيد للسلة", det: "العبار والمزايا",
+        inS: "كاين في الستوك", outS: "مسالي دابا", dimL: "العبار", stockL: "الستوك", advL: "المزايا",
+        cTitle: "السلة", empty: "السلة خاوية.", tot: "المجموع:", cur: " درهم",
+        lType: "نوع الكوموند", oSch: "مدرسي", oOff: "مكتبي", oBoth: "مختلط",
+        lDel: "الاستلام", oDel1: "توصيل داخل المدينة", oDel2: "من المحل",
+        lName: "السمية", lAddr: "العنوان", lNotes: "ملاحظات", wa: "صيفط في واتساب",
+        tTitle: "تتبع الكوموند", search: "قلب", notFound: "ما لقيناش هاد الرقم.",
+        st: ["تأكدات", "كتتوجد", "في الطريق", "وصلات"],
+        admLbl: "إدارة الطلبيات", admBtn: "دخول الإدارة", pinBtn: "تأكيد", badPin: "الرمز غلط.",
+        emptyCart: "السلة خاوية.", needAddr: "كتب العنوان.",
+        thCode: "الرقم", thName: "الزبون", thAddr: "العنوان", thStage: "المرحلة" }
+    };
+
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function getOrders() {
+      const base = { "TF-2026-001": { step: 2, name: "Exemple Client", addr: "Hay Sahra, Tan-Tan" } };
+      return Object.assign({}, base, JSON.parse(localStorage.getItem("tf_simple_orders") || "{}"));
+    }
+    function saveOrder(code, data) {
+      const s = JSON.parse(localStorage.getItem("tf_simple_orders") || "{}");
+      s[code] = data;
+      localStorage.setItem("tf_simple_orders", JSON.stringify(s));
+    }
+
+    function showView(v) {
+      document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+      document.getElementById("view-" + v).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+      window.scrollTo(0, 0);
+    }
+
+    function toggleTheme() {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+      document.getElementById("theme-btn").textContent = dark ? "🌙" : "☀️";
+    }
+
+    function setLang(l) {
+      lang = l;
+      const t = txt[l];
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("active", b.dataset.l === l));
+      document.getElementById("brand-sub").textContent = t.sub;
+      document.getElementById("n-home").textContent = t.home;
+      document.getElementById("n-shop").textContent = t.shop;
+      document.getElementById("n-cart-lbl").textContent = t.cart;
+      document.getElementById("n-track").textContent = t.track;
+      document.getElementById("h-title").textContent = t.hTitle;
+      document.getElementById("h-desc").textContent = t.hDesc;
+      document.getElementById("b-shop").textContent = t.bShop;
+      document.getElementById("b-track").textContent = t.bTrack;
+      document.getElementById("c-title").textContent = t.cTitle;
+      document.getElementById("l-type").textContent = t.lType;
+      document.getElementById("o-school").textContent = t.oSch;
+      document.getElementById("o-office").textContent = t.oOff;
+      document.getElementById("o-both").textContent = t.oBoth;
+      document.getElementById("l-deliv").textContent = t.lDel;
+      document.getElementById("o-deliv1").textContent = t.oDel1;
+      document.getElementById("o-deliv2").textContent = t.oDel2;
+      document.getElementById("l-name").textContent = t.lName;
+      document.getElementById("l-addr").textContent = t.lAddr;
+      document.getElementById("l-notes").textContent = t.lNotes;
+      document.getElementById("tot-lbl").textContent = t.tot;
+      document.getElementById("btn-wa").textContent = t.wa;
+      document.getElementById("t-title").textContent = t.tTitle;
+      document.getElementById("btn-search").textContent = t.search;
+      document.getElementById("adm-lbl").textContent = t.admLbl;
+      document.getElementById("btn-adm").textContent = t.admBtn;
+      document.getElementById("btn-pin").textContent = t.pinBtn;
+      renderCats(); renderShop(); renderCart();
+      if (adminOpen) renderAdmin();
+    }
+
+    function renderCats() {
+      document.getElementById("cats").innerHTML = cats.map(c =>
+        `<button type="button" class="cat-btn ${cat === c.id ? "active" : ""}" onclick="cat='${c.id}';renderCats();renderShop();">${esc(c.n[lang])}</button>`
+      ).join("");
+    }
+
+    function renderShop() {
+      const t = txt[lang];
+      const list = cat === "all" ? products : products.filter(p => p.cat === cat);
+      document.getElementById("grid").innerHTML = list.map(p => `
+        <article class="card">
+          <div class="thumb" onclick="openModal('${p.id}')"><img src="${esc(p.img)}" alt="${esc(p.name[lang])}" /></div>
+          <div class="card-body">
+            <h3 onclick="openModal('${p.id}')">${esc(p.name[lang])}</h3>
+            <p>${esc(p.desc[lang])}</p>
+            <span class="stock ${p.stock ? "in" : "out"}">${esc(p.stock ? t.inS : t.outS)}</span>
+            <div class="price">${p.price}${esc(t.cur)}</div>
+            <div class="card-actions">
+              <button type="button" class="btn-dark" ${p.stock ? "" : "disabled"} onclick="addCart('${p.id}')">${esc(t.add)}</button>
+              <button type="button" class="btn-sub" onclick="openModal('${p.id}')">${esc(t.det)}</button>
+            </div>
+          </div>
+        </article>`
+      ).join("");
+    }
+
+    function openModal(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const t = txt[lang];
+      document.getElementById("m-title").textContent = p.name[lang];
+      document.getElementById("m-body").innerHTML = `
+        <div class="modal-grid">
+          <img src="${esc(p.img)}" alt="" />
+          <div>
+            <div class="info-box"><strong>${esc(t.stockL)}:</strong> ${esc(p.stock ? t.inS : t.outS)}</div>
+            <div class="info-box"><strong>${esc(t.dimL)}:</strong> ${esc(p.dim[lang])}</div>
+            <div class="info-box"><strong>${esc(t.advL)}:</strong><ul>${p.adv[lang].map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>
+            <button type="button" class="btn-dark" ${p.stock ? "" : "disabled"} onclick="addCart('${p.id}');closeModal();">${esc(t.add)}</button>
+          </div>
+        </div>`;
+      document.getElementById("modal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modal").classList.remove("open"); }
+
+    function addCart(id) {
+      const item = cart.find(x => x.id === id);
+      if (item) item.qty++; else cart.push({ id, qty: 1 });
+      renderCart();
+    }
+    function chgQty(id, d) {
+      const item = cart.find(x => x.id === id);
+      if (!item) return;
+      item.qty += d;
+      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+      renderCart();
+    }
+    function renderCart() {
+      const t = txt[lang];
+      document.getElementById("badge").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      if (!cart.length) {
+        document.getElementById("cart-list").innerHTML = `<p style="color:var(--muted);padding:12px 0;">${esc(t.empty)}</p>`;
+        document.getElementById("tot-val").textContent = "0" + t.cur;
+        return;
+      }
+      let sum = 0;
+      document.getElementById("cart-list").innerHTML = cart.map(i => {
+        const p = products.find(x => x.id === i.id);
+        const sub = p.price * i.qty;
+        sum += sub;
+        return `<div class="cart-row"><div><strong>${esc(p.name[lang])}</strong> · ${sub}${esc(t.cur)}</div>
+          <div class="qty"><button onclick="chgQty('${p.id}',-1)">-</button><span>${i.qty}</span><button onclick="chgQty('${p.id}',1)">+</button></div></div>`;
+      }).join("");
+      document.getElementById("tot-val").textContent = sum + t.cur;
+    }
+
+    function sendWA() {
+      const t = txt[lang];
+      const addr = document.getElementById("c-addr").value.trim();
+      if (!cart.length) return alert(t.emptyCart);
+      if (!addr) return alert(t.needAddr);
+      const name = document.getElementById("c-name").value.trim() || "-";
+      const notes = document.getElementById("c-notes").value.trim();
+      const code = "TF-" + Math.floor(1000 + Math.random() * 9000);
+      const lines = cart.map((i, idx) => `${idx + 1}. ${products.find(p => p.id === i.id).name[lang]} x${i.qty}`).join("\n");
+      saveOrder(code, { step: 1, name, addr });
+      const msg = `TAN FOURNITURE\n${code}\n${lines}\n${name}\n${addr}${notes ? "\n" + notes : ""}`;
+      window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+      cart = []; renderCart();
+      document.getElementById("t-code").value = code;
+      showView("track"); trackOrder();
+      if (adminOpen) renderAdmin();
+    }
+
+    function trackOrder() {
+      const t = txt[lang];
+      const code = document.getElementById("t-code").value.trim().toUpperCase();
+      const o = getOrders()[code];
+      if (!o) {
+        document.getElementById("t-out").innerHTML = `<p style="color:var(--danger);">${esc(t.notFound)}</p>`;
+        return;
+      }
+      document.getElementById("t-out").innerHTML =
+        `<div class="info-box"><strong>${esc(code)}</strong> · ${esc(o.name)}
+          <div class="steps">${t.st.map((s, idx) => `<div class="step ${idx < o.step ? "done" : ""}">${idx + 1}. ${esc(s)}</div>`).join("")}</div></div>`;
+    }
+
+    function toggleAdmin() {
+      const box = document.getElementById("adm-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+    function unlockAdmin() {
+      if (document.getElementById("adm-pin").value.trim() !== PIN) return alert(txt[lang].badPin);
+      adminOpen = true;
+      document.getElementById("adm-login").style.display = "none";
+      document.getElementById("adm-table").style.display = "block";
+      renderAdmin();
+    }
+    function setStage(code, step) {
+      const orders = getOrders();
+      if (!orders[code]) return;
+      orders[code].step = step;
+      saveOrder(code, orders[code]);
+      renderAdmin();
+      if (document.getElementById("t-code").value.trim().toUpperCase() === code) trackOrder();
+    }
+    function renderAdmin() {
+      const t = txt[lang], orders = getOrders();
+      document.getElementById("adm-table").innerHTML = `<table><thead><tr><th>${esc(t.thCode)}</th><th>${esc(t.thName)}</th><th>${esc(t.thAddr)}</th><th>${esc(t.thStage)}</th></tr></thead><tbody>` +
+        Object.keys(orders).reverse().map(c => {
+          const o = orders[c];
+          return `<tr><td><strong>${esc(c)}</strong></td><td>${esc(o.name)}</td><td>${esc(o.addr)}</td><td>` +
+            t.st.map((s, i) => `<button type="button" class="stage-btn ${o.step === i + 1 ? "active" : ""}" onclick="setStage('${esc(c)}',${i + 1})">${i + 1}. ${esc(s)}</button>`).join("") +
+            `</td></tr>`;
+        }).join("") + `</tbody></table>`;
+    }
+
+    setLang("ar");
+  </script>
+</body>
+</html>
